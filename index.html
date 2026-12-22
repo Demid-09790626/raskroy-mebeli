@@ -3,303 +3,377 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Калькулятор раскроя мебели</title>
+<title>Расчёт и раскрой мебели</title>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --accent:#2f6fed; --bg:#f4f6fa; --card:#ffffff; --line:#e3e7ef; --text:#222; }
-  * { box-sizing:border-box; }
-  body { font-family:'Segoe UI', Arial, sans-serif; margin:0; background:var(--bg); color:var(--text); }
-  header { background:var(--accent); color:#fff; padding:14px 24px; }
-  header h1 { margin:0; font-size:20px; font-weight:600; }
-  .wrap { display:flex; gap:20px; padding:20px; max-width:1400px; margin:0 auto; align-items:flex-start; }
-  .panel { width:320px; flex:none; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; position:sticky; top:16px; }
-  .results { flex:1; min-width:0; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
-  .card h2 { margin:0 0 12px; font-size:17px; }
-  .card h3 { margin:16px 0 8px; font-size:14px; color:#555; }
-  label { display:block; margin:10px 0 3px; font-size:13px; color:#555; }
-  input, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; }
-  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  button { margin-top:14px; padding:10px 16px; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; }
-  button.ghost { background:#eef2fb; color:var(--accent); }
-  table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
-  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
-  th { background:#f0f3f9; font-weight:600; }
-  .num { text-align:right; white-space:nowrap; }
-  .totals b { color:var(--accent); }
-  .sheet-block { margin-top:14px; }
-  .sheet-block .cap { font-size:13px; color:#555; margin-bottom:6px; }
-  svg { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fbfcfe; }
-  .note { font-size:12.5px; color:#777; margin-top:6px; }
-  .warn { color:#b25e00; }
-  legend { font-size:13px; font-weight:600; color:var(--accent); padding:0 6px; }
-  fieldset { border:1px solid var(--line); border-radius:8px; margin-top:12px; padding:8px 12px 12px; }
-  @media print {
-    .panel, header, button { display:none !important; }
-    body { background:#fff; }
-    .card { break-inside:avoid; border:none; padding:0 0 12px; }
-    .wrap { display:block; padding:0; }
-  }
+:root{--wood:#6b4a2f;--wood-dark:#4a3220;--accent:#8a6a4a;--paper:#fffdf8;--line:#e5dccd;--text:#3a2f22;}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Manrope',system-ui,sans-serif;color:var(--text);
+background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ3YWxsIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZTllNGRhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZGRkNmM5Ii8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJzdW4iIGN4PSIwLjUiIGN5PSIwLjM1IiByPSIwLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjNkNiIgc3RvcC1vcGFjaXR5PSIwLjkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYzZDYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0id29vZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVhM2QyNiIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjNmI0YTJmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTUzYTI0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kMiIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRlMzQyMSIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjNWY0MTJhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDgzMDIwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnbG93IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlOWI4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmU5YjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjE5MjAiIGhlaWdodD0iMTA4MCIgZmlsbD0idXJsKCN3YWxsKSIvPgo8cmVjdCB5PSI3ODAiIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2IwOGI1ZSIvPgo8cmVjdCB5PSI3ODAiIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjOGY2ZDQ1Ii8+CjxnIHN0cm9rZT0iIzljNzg1MCIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIwLjciPgo8bGluZSB4MT0iMCIgeTE9Ijg1MCIgeDI9IjE5MjAiIHkyPSI4NTAiLz48bGluZSB4MT0iMCIgeTE9IjkyMCIgeDI9IjE5MjAiIHkyPSI5MjAiLz48bGluZSB4MT0iMCIgeTE9Ijk5MCIgeDI9IjE5MjAiIHkyPSI5OTAiLz48bGluZSB4MT0iMCIgeTE9IjEwNjAiIHgyPSIxOTIwIiB5Mj0iMTA2MCIvPgo8bGluZSB4MT0iMjQwIiB5MT0iNzgwIiB4Mj0iMjQwIiB5Mj0iODUwIi8+PGxpbmUgeDE9Ijk2MCIgeTE9Ijc4MCIgeDI9Ijk2MCIgeTI9Ijg1MCIvPjxsaW5lIHgxPSIxNjgwIiB5MT0iNzgwIiB4Mj0iMTY4MCIgeTI9Ijg1MCIvPgo8bGluZSB4MT0iNjAwIiB5MT0iODUwIiB4Mj0iNjAwIiB5Mj0iOTIwIi8+PGxpbmUgeDE9IjEzMjAiIHkxPSI4NTAiIHgyPSIxMzIwIiB5Mj0iOTIwIi8+CjxsaW5lIHgxPSI0MjAiIHkxPSI5MjAiIHgyPSI0MjAiIHkyPSI5OTAiLz48bGluZSB4MT0iMTE0MCIgeTE9IjkyMCIgeDI9IjExNDAiIHkyPSI5OTAiLz4KPGxpbmUgeDE9IjMwMCIgeTE9Ijk5MCIgeDI9IjMwMCIgeTI9IjEwNjAiLz48bGluZSB4MT0iMTAyMCIgeTE9Ijk5MCIgeDI9IjEwMjAiIHkyPSIxMDYwIi8+PGxpbmUgeDE9IjE3NDAiIHkxPSI5OTAiIHgyPSIxNzQwIiB5Mj0iMTA2MCIvPgo8L2c+CjxyZWN0IHg9IjExODAiIHk9IjEyMCIgd2lkdGg9IjQzMCIgaGVpZ2h0PSI0MDAiIHJ4PSIxMCIgZmlsbD0iIzhhNmE0YSIvPgo8cmVjdCB4PSIxMTk2IiB5PSIxMzYiIHdpZHRoPSIzOTgiIGhlaWdodD0iMzY4IiBmaWxsPSIjZDhlNmVjIi8+CjxyZWN0IHg9IjExOTYiIHk9IjEzNiIgd2lkdGg9IjM5OCIgaGVpZ2h0PSIzNjgiIGZpbGw9InVybCgjc3VuKSIvPgo8bGluZSB4MT0iMTM5NSIgeTE9IjEzNiIgeDI9IjEzOTUiIHkyPSI1MDQiIHN0cm9rZT0iIzhhNmE0YSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgo8bGluZSB4MT0iMTE5NiIgeTE9IjMyMCIgeDI9IjE1OTQiIHkyPSIzMjAiIHN0cm9rZT0iIzhhNmE0YSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgo8cmVjdCB4PSIxMTUwIiB5PSI5MCIgd2lkdGg9IjQ5MCIgaGVpZ2h0PSIyMCIgcng9IjgiIGZpbGw9IiM2ZTUxMzYiLz4KPHJlY3QgeD0iMTE1MCIgeT0iNTIwIiB3aWR0aD0iNDkwIiBoZWlnaHQ9IjIwIiByeD0iOCIgZmlsbD0iIzZlNTEzNiIvPgo8ZWxsaXBzZSBjeD0iMTAxMCIgY3k9IjE1MCIgcng9IjkwIiByeT0iOCIgZmlsbD0iI2M5YmZhOCIgb3BhY2l0eT0iMC41Ii8+CjxwYXRoIGQ9Ik0xMDEwIDE1MCBxLTMwIDYwIDIwIDEyMCBxNTAgLTYwIDIwIC0xMjAgWiIgZmlsbD0iIzRlNmIzYSIvPgo8cGF0aCBkPSJNMTAxMCAxNTAgcS02MCA0MCAtMjAgMTEwIE0xMDEwIDE1MCBxNjAgNDAgMjAgMTEwIiBzdHJva2U9IiMzZjU3MzAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPgo8cmVjdCB4PSIxMjAiIHk9IjgwIiB3aWR0aD0iOTgwIiBoZWlnaHQ9IjI1MCIgZmlsbD0idXJsKCN3b29kKSIvPgo8cmVjdCB4PSIxMjAiIHk9IjgwIiB3aWR0aD0iOTgwIiBoZWlnaHQ9IjI1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2QyYTE4IiBzdHJva2Utd2lkdGg9IjQiLz4KPGcgZmlsbD0iIzRhMzIyMCI+CjxyZWN0IHg9IjE0MCIgeT0iMTAwIiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIxMCIgcng9IjYiLz48cmVjdCB4PSI0NjAiIHk9IjEwMCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIyMTAiIHJ4PSI2Ii8+PHJlY3QgeD0iNzgwIiB5PSIxMDAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjEwIiByeD0iNiIvPgo8L2c+CjxnIGZpbGw9IiM2YjRhMmYiPjxyZWN0IHg9IjE1OCIgeT0iMTE4IiB3aWR0aD0iMjY0IiBoZWlnaHQ9IjE3NCIgcng9IjQiLz48cmVjdCB4PSI0NzgiIHk9IjExOCIgd2lkdGg9IjI2NCIgaGVpZ2h0PSIxNzQiIHJ4PSI0Ii8+PHJlY3QgeD0iNzk4IiB5PSIxMTgiIHdpZHRoPSIyNjQiIGhlaWdodD0iMTc0IiByeD0iNCIvPjwvZz4KPGcgc3Ryb2tlPSIjNWEzZDI2IiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9IjAuNiI+CjxsaW5lIHgxPSIyMDAiIHkxPSIxMTgiIHgyPSIyMDAiIHkyPSIyOTIiLz48bGluZSB4MT0iMjYwIiB5MT0iMTE4IiB4Mj0iMjYwIiB5Mj0iMjkyIi8+PGxpbmUgeDE9IjMyMCIgeTE9IjExOCIgeDI9IjMyMCIgeTI9IjI5MiIvPjxsaW5lIHgxPSIzODAiIHkxPSIxMTgiIHgyPSIzODAiIHkyPSIyOTIiLz4KPGxpbmUgeDE9IjUyMCIgeTE9IjExOCIgeDI9IjUyMCIgeTI9IjI5MiIvPjxsaW5lIHgxPSI1ODAiIHkxPSIxMTgiIHgyPSI1ODAiIHkyPSIyOTIiLz48bGluZSB4MT0iNjQwIiB5MT0iMTE4IiB4Mj0iNjQwIiB5Mj0iMjkyIi8+PGxpbmUgeDE9IjcwMCIgeTE9IjExOCIgeDI9IjcwMCIgeTI9IjI5MiIvPgo8bGluZSB4MT0iODQwIiB5MT0iMTE4IiB4Mj0iODQwIiB5Mj0iMjkyIi8+PGxpbmUgeDE9IjkwMCIgeTE9IjExOCIgeDI9IjkwMCIgeTI9IjI5MiIvPjxsaW5lIHgxPSI5NjAiIHkxPSIxMTgiIHgyPSI5NjAiIHkyPSIyOTIiLz48bGluZSB4MT0iMTAyMCIgeTE9IjExOCIgeDI9IjEwMjAiIHkyPSIyOTIiLz4KPC9nPgo8ZyBmaWxsPSIjYzhhMjRhIj48cmVjdCB4PSIzOTYiIHk9IjIwMCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjYiIHJ4PSIzIi8+PHJlY3QgeD0iNzE2IiB5PSIyMDAiIHdpZHRoPSIyNiIgaGVpZ2h0PSI2IiByeD0iMyIvPjxyZWN0IHg9IjEwMzYiIHk9IjIwMCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjYiIHJ4PSIzIi8+PC9nPgo8cmVjdCB4PSIxMjAiIHk9IjMzMCIgd2lkdGg9IjExMDAiIGhlaWdodD0iMTYwIiBmaWxsPSIjZGNkNGMyIi8+CjxnIHN0cm9rZT0iI2NmYzZiMiIgc3Ryb2tlLXdpZHRoPSIzIj4KPGxpbmUgeDE9IjEyMCIgeTE9IjM3MCIgeDI9IjEyMjAiIHkyPSIzNzAiLz48bGluZSB4MT0iMTIwIiB5MT0iNDEwIiB4Mj0iMTIyMCIgeTI9IjQxMCIvPjxsaW5lIHgxPSIxMjAiIHkxPSI0NTAiIHgyPSIxMjIwIiB5Mj0iNDUwIi8+PGxpbmUgeDE9IjEyMCIgeTE9IjQ5MCIgeDI9IjEyMjAiIHkyPSI0OTAiLz4KPGxpbmUgeDE9IjIwMCIgeTE9IjMzMCIgeDI9IjIwMCIgeTI9IjQ5MCIvPjxsaW5lIHgxPSI0MDAiIHkxPSIzMzAiIHgyPSI0MDAiIHkyPSI0OTAiLz48bGluZSB4MT0iNjAwIiB5MT0iMzMwIiB4Mj0iNjAwIiB5Mj0iNDkwIi8+PGxpbmUgeDE9IjgwMCIgeTE9IjMzMCIgeDI9IjgwMCIgeTI9IjQ5MCIvPjxsaW5lIHgxPSIxMDAwIiB5MT0iMzMwIiB4Mj0iMTAwMCIgeTI9IjQ5MCIvPjxsaW5lIHgxPSIxMTgwIiB5MT0iMzMwIiB4Mj0iMTE4MCIgeTI9IjQ5MCIvPgo8L2c+CjxyZWN0IHg9IjEyMCIgeT0iNDkwIiB3aWR0aD0iMTEwMCIgaGVpZ2h0PSIzNCIgcng9IjYiIGZpbGw9IiNlZmU4ZDUiLz4KPHJlY3QgeD0iMTIwIiB5PSI0ODYiIHdpZHRoPSIxMTAwIiBoZWlnaHQ9IjgiIGZpbGw9IiNlMmQ5YzIiLz4KPHJlY3QgeD0iMTIwIiB5PSI1MjQiIHdpZHRoPSIxMTAwIiBoZWlnaHQ9IjI1NiIgZmlsbD0idXJsKCN3b29kMikiLz4KPHJlY3QgeD0iMTIwIiB5PSI1MjQiIHdpZHRoPSIxMTAwIiBoZWlnaHQ9IjI1NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2QyYTE4IiBzdHJva2Utd2lkdGg9IjQiLz4KPGcgZmlsbD0iIzNmMmIxYiI+CjxyZWN0IHg9IjE1MCIgeT0iNTQ4IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjIwOCIgcng9IjYiLz48cmVjdCB4PSI0MTAiIHk9IjU0OCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIyMDgiIHJ4PSI2Ii8+PHJlY3QgeD0iNjcwIiB5PSI1NDgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMjA4IiByeD0iNiIvPjxyZWN0IHg9IjkzMCIgeT0iNTQ4IiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjIwOCIgcng9IjYiLz4KPC9nPgo8ZyBmaWxsPSIjNWY0MTJhIj48cmVjdCB4PSIxNjYiIHk9IjU2NCIgd2lkdGg9IjIwOCIgaGVpZ2h0PSIxNzYiIHJ4PSI0Ii8+PHJlY3QgeD0iNDI2IiB5PSI1NjQiIHdpZHRoPSIyMDgiIGhlaWdodD0iMTc2IiByeD0iNCIvPjxyZWN0IHg9IjY4NiIgeT0iNTY0IiB3aWR0aD0iMjA4IiBoZWlnaHQ9IjE3NiIgcng9IjQiLz48L2c+CjxyZWN0IHg9Ijk0NiIgeT0iNTY0IiB3aWR0aD0iMjI4IiBoZWlnaHQ9IjE3NiIgcng9IjQiIGZpbGw9IiMyYjJiMmUiLz4KPHJlY3QgeD0iOTYwIiB5PSI1NzgiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTEwIiByeD0iNCIgZmlsbD0iIzNhM2E0MCIvPgo8cmVjdCB4PSI5NjAiIHk9IjcwMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyNiIgcng9IjQiIGZpbGw9IiM0NTQ1NGMiLz4KPHJlY3QgeD0iOTg1IiB5PSI2MTIiIHdpZHRoPSIxNTAiIGhlaWdodD0iNiIgcng9IjMiIGZpbGw9IiNjZmQ2ZGEiLz4KPHJlY3QgeD0iOTg1IiB5PSI2NDAiIHdpZHRoPSIxNTAiIGhlaWdodD0iNiIgcng9IjMiIGZpbGw9IiNjZmQ2ZGEiLz4KPGcgZmlsbD0iI2M4YTI0YSI+PHJlY3QgeD0iMzgyIiB5PSI2NDAiIHdpZHRoPSIyNiIgaGVpZ2h0PSI3IiByeD0iMyIvPjxyZWN0IHg9IjY0MiIgeT0iNjQwIiB3aWR0aD0iMjYiIGhlaWdodD0iNyIgcng9IjMiLz48L2c+CjxyZWN0IHg9IjM2MCIgeT0iNTI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMjU2IiBmaWxsPSIjNGEzMjIwIi8+CjxyZWN0IHg9IjYyMCIgeT0iNTI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMjU2IiBmaWxsPSIjNGEzMjIwIi8+CjxyZWN0IHg9Ijg4MCIgeT0iNTI0IiB3aWR0aD0iMzAiIGhlaWdodD0iMjU2IiBmaWxsPSIjNGEzMjIwIi8+CjxnIHN0cm9rZT0iIzRhMzIyMCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjUiPgo8bGluZSB4MT0iMjAwIiB5MT0iNTY0IiB4Mj0iMjAwIiB5Mj0iNzQwIi8+PGxpbmUgeDE9IjI1MCIgeTE9IjU2NCIgeDI9IjI1MCIgeTI9Ijc0MCIvPjxsaW5lIHgxPSIzMDAiIHkxPSI1NjQiIHgyPSIzMDAiIHkyPSI3NDAiLz48bGluZSB4MT0iMzQwIiB5MT0iNTY0IiB4Mj0iMzQwIiB5Mj0iNzQwIi8+CjxsaW5lIHgxPSI0NjAiIHkxPSI1NjQiIHgyPSI0NjAiIHkyPSI3NDAiLz48bGluZSB4MT0iNTEwIiB5MT0iNTY0IiB4Mj0iNTEwIiB5Mj0iNzQwIi8+PGxpbmUgeDE9IjU2MCIgeTE9IjU2NCIgeDI9IjU2MCIgeTI9Ijc0MCIvPjxsaW5lIHgxPSI2MDAiIHkxPSI1NjQiIHgyPSI2MDAiIHkyPSI3NDAiLz4KPGxpbmUgeDE9IjcyMCIgeTE9IjU2NCIgeDI9IjcyMCIgeTI9Ijc0MCIvPjxsaW5lIHgxPSI3NzAiIHkxPSI1NjQiIHgyPSI3NzAiIHkyPSI3NDAiLz48bGluZSB4MT0iODIwIiB5MT0iNTY0IiB4Mj0iODIwIiB5Mj0iNzQwIi8+PGxpbmUgeDE9Ijg2MCIgeTE9IjU2NCIgeDI9Ijg2MCIgeTI9Ijc0MCIvPgo8L2c+CjxyZWN0IHg9IjI2MCIgeT0iNDQwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjUwIiByeD0iMTAiIGZpbGw9IiM5YWE0YTgiLz4KPHJlY3QgeD0iNDEwIiB5PSI0NDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNDQiIHJ4PSIxMCIgZmlsbD0iIzdkNWEzYSIvPgo8cmVjdCB4PSI0NzAiIHk9IjM5OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjQ2IiBmaWxsPSIjOGE2YTRhIi8+CjxwYXRoIGQ9Ik00ODMgMzk4IHE0MCAxMCA0MCA0NiIgc3Ryb2tlPSIjOGE2YTRhIiBzdHJva2Utd2lkdGg9IjEwIiBmaWxsPSJub25lIi8+CjxnPgo8bGluZSB4MT0iMTUyMCIgeTE9IjAiIHgyPSIxNTIwIiB5Mj0iMjAwIiBzdHJva2U9IiMzYTNhM2EiIHN0cm9rZS13aWR0aD0iNSIvPgo8bGluZSB4MT0iMTcyMCIgeTE9IjAiIHgyPSIxNzIwIiB5Mj0iMTQwIiBzdHJva2U9IiMzYTNhM2EiIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMTQ4MCAyMDAgaDgwIGwtMTIgNjAgaC01NiBaIiBmaWxsPSIjYzhhMjRhIi8+CjxwYXRoIGQ9Ik0xNjkwIDE0MCBoNjAgbC0xMCA1MCBoLTQwIFoiIGZpbGw9IiNjOGEyNGEiLz4KPGVsbGlwc2UgY3g9IjE1MjAiIGN5PSIyNjgiIHJ4PSIxNCIgcnk9IjYiIGZpbGw9IiNmNmUyYjAiLz4KPGVsbGlwc2UgY3g9IjE3MjAiIGN5PSIxOTYiIHJ4PSIxMCIgcnk9IjUiIGZpbGw9IiNmNmUyYjAiLz4KPC9nPgo8cGF0aCBkPSJNMTQwIDI2MiBxMjggLTQ2IDU4IC01MCBxLTggMjYgOCAzNCBxMjIgLTE4IDQwIC0xMiBxLTE0IDE0IC02IDI4IFoiIGZpbGw9IiM0ZTZiM2EiLz4KPGVsbGlwc2UgY3g9IjE1MCIgY3k9IjI2MiIgcng9IjI2IiByeT0iOCIgZmlsbD0iIzdkNWEzYSIvPgo8cmVjdCB4PSIxMTUwIiB5PSI0NDAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI1MCIgcng9IjgiIGZpbGw9IiNiMjNhMmUiLz4KPHJlY3QgeD0iMTE1NSIgeT0iNDMwIiB3aWR0aD0iNTAiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjYjIzYTJlIi8+CjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InVybCgjZ2xvdykiIG9wYWNpdHk9IjAuMzUiLz4KPC9zdmc+");background-size:cover;background-attachment:fixed;}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px;}
+header{margin-bottom:24px;color:#fff8ec;text-shadow:0 2px 8px rgba(40,20,0,.55);}
+h1{font-family:'Prata',serif;font-weight:400;font-size:34px;margin:0 0 6px;}
+header p{margin:0;font-size:15px;opacity:.92}
+.card{background:var(--paper);border-radius:14px;box-shadow:0 6px 24px rgba(40,24,8,.18);padding:20px 22px;margin-bottom:20px;}
+h2{font-family:'Prata',serif;font-weight:400;font-size:22px;margin:0 0 14px;color:var(--wood-dark);border-bottom:2px solid var(--line);padding-bottom:8px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;}
+input,select{width:100%;padding:9px 10px;border:1px solid #cfc4ae;border-radius:8px;font:inherit;background:#fff;}
+input:focus,select:focus{outline:2px solid #b98f5e;}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:10px;}
+.check input{width:auto}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 4px;}
+button{font:inherit;font-weight:700;padding:12px 26px;border:0;border-radius:10px;cursor:pointer;}
+#calcBtn{background:linear-gradient(135deg,#8a6a4a,#6b4a2f);color:#fff8ec;box-shadow:0 4px 14px rgba(90,60,30,.4);}
+#calcBtn:hover{filter:brightness(1.08)}
+#resetBtn{background:#efe7d8;color:var(--text);}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;}
+th{background:#f3ece0;text-align:left;padding:8px;border-bottom:2px solid var(--line);}
+td{padding:7px 8px;border-bottom:1px solid var(--line);}
+td.num,th.num{text-align:right;white-space:nowrap;}
+.total{font-size:15px;font-weight:700;}
+.note{font-size:13px;color:#8a7a60;margin-top:8px;}
+.empty{color:#9a8a70;font-style:italic;}
+.scheme{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fbf7ee;padding:10px;margin-top:10px;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0;}
+.legend span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;}
+.l-korp::before{background:#7fb069}.l-fas::before{background:#4a90d9}.l-yash::before{background:#e8944a}.l-xdf::before{background:#d9c7a7}.l-ots::before{background:#ccc}
+.sheetTitle{font-weight:700;margin:8px 0 2px;}
+@media print{
+body{background:#fff!important}
+header{color:#222;text-shadow:none}
+.card{box-shadow:none;border:1px solid #ddd;}
+.btnrow,.noPrint{display:none!important}
+}
+@media (max-width:640px){h1{font-size:26px}.wrap{padding:14px 10px 40px}.card{padding:14px}}
 </style>
 </head>
 <body>
-<header><h1>🪚 Калькулятор раскроя мебели — корпус и фасады</h1></header>
-
 <div class="wrap">
-  <div class="panel">
-    <fieldset>
-      <legend>Корпус</legend>
-      <div class="row2">
-        <div><label>Ширина, мм</label><input type="number" id="W" value="800"></div>
-        <div><label>Высота, мм</label><input type="number" id="H" value="1800"></div>
-      </div>
-      <div class="row2">
-        <div><label>Глубина, мм</label><input type="number" id="D" value="450"></div>
-        <div><label>Полок</label><input type="number" id="shelves" value="2" min="0"></div>
-      </div>
-      <div class="row2">
-        <div><label>Толщина ЛДСП</label>
-          <select id="t"><option value="16" selected>16 мм</option><option value="18">18 мм</option></select></div>
-        <div><label>Пропил, мм</label><input type="number" id="kerf" value="4" step="0.5"></div>
-      </div>
-      <label>Формат листа корпуса</label>
-      <select id="sheetCorpus">
-        <option value="2750,1830">2750 × 1830</option>
-        <option value="2800,2070">2800 × 2070</option>
-        <option value="2440,1830">2440 × 1830</option>
-      </select>
-      <label style="margin-top:10px"><input type="checkbox" id="tsarga" checked style="width:auto"> Царга под крышкой</label>
-      <label><input type="checkbox" id="hdf" checked style="width:auto"> Задник ХДФ 3 мм</label>
-    </fieldset>
+<header>
+<h1>Расчёт и раскрой мебели</h1>
+<p>Корпусная мебель, фасады и выдвижные ящики — размеры, деталировка, раскрой листов и фурнитура</p>
+</header>
 
-    <fieldset>
-      <legend>Фасады</legend>
-      <label>Тип навески</label>
-      <select id="facType">
-        <option value="overlay" selected>Накладной (фасад сверху)</option>
-        <option value="inset">Вкладной (в проём)</option>
-      </select>
-      <div class="row2">
-        <div><label>Дверей</label>
-          <select id="doors"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-        <div><label>Зазор, мм</label><input type="number" id="gap" value="3" step="0.5" min="0"></div>
-      </div>
-      <label>Свес, мм <span class="note">(для накладного)</span></label>
-      <input type="number" id="cover" value="16" step="1" min="0">
-      <label>Материал фасадов</label>
-      <select id="facMat">
-        <option value="16" selected>ЛДСП 16 мм</option>
-        <option value="16м">МДФ 16 мм</option>
-        <option value="19м">МДФ 19 мм</option>
-      </select>
-      <label>Формат листа фасадов</label>
-      <select id="sheetFac">
-        <option value="2800,2070" selected>2800 × 2070</option>
-        <option value="2750,1830">2750 × 1830</option>
-        <option value="2440,1830">2440 × 1830</option>
-      </select>
-    </fieldset>
+<section class="card" id="secBody">
+<h2>Корпус</h2>
+<div class="grid">
+<div><label>Ширина, мм</label><input type="number" id="W" value="0" min="0" step="1" placeholder="напр. 800"></div>
+<div><label>Высота, мм</label><input type="number" id="H" value="0" min="0" step="1" placeholder="напр. 1800"></div>
+<div><label>Глубина, мм</label><input type="number" id="D" value="0" min="0" step="1" placeholder="напр. 450"></div>
+<div><label>Толщина ЛДСП</label><select id="T"><option value="16" selected>16 мм</option><option value="18">18 мм</option></select></div>
+<div><label>Полок, шт</label><input type="number" id="shelves" value="0" min="0" max="12" step="1" placeholder="напр. 4"></div>
+<div><label>Цоколь, мм</label><input type="number" id="plinth" value="0" min="0" step="1" placeholder="напр. 60"></div>
+</div>
+<div class="check"><input type="checkbox" id="hdf" checked><label for="hdf" style="margin:0">Задник ХДФ 3 мм (отдельный лист)</label></div>
+</section>
 
-    <button onclick="calculate()">Рассчитать</button>
-    <button class="ghost" onclick="window.print()">Печать</button>
-  </div>
+<section class="card" id="secFas">
+<h2>Фасады (двери)</h2>
+<div class="grid">
+<div><label>Дверей, шт</label><input type="number" id="doors" value="0" min="0" max="4" step="1" placeholder="напр. 2"></div>
+<div><label>Навеска</label><select id="hang"><option value="over" selected>Накладной</option><option value="inset">Вкладной</option></select></div>
+<div><label>Материал фасадов</label><select id="fasMat"><option value="ldsp16" selected>ЛДСП 16 мм</option><option value="mdf16">МДФ 16 мм</option><option value="mdf19">МДФ 19 мм</option></select></div>
+<div><label>Свес, мм</label><input type="number" id="overlap" value="16" min="0" step="1"></div>
+<div><label>Зазор между, мм</label><input type="number" id="gap" value="3" min="0" step="1"></div>
+</div>
+<div class="check"><input type="checkbox" id="edgeFas" checked><label for="edgeFas" style="margin:0">Кромка ПВХ по периметру фасадов</label></div>
+</section>
 
-  <div class="results" id="out"><div class="card note">Задайте параметры слева и нажмите «Рассчитать».</div></div>
+<section class="card" id="secDraw">
+<h2>Выдвижные ящики</h2>
+<div class="grid">
+<div><label>Ящиков, шт</label><input type="number" id="drawers" value="0" min="0" max="8" step="1" placeholder="напр. 4"></div>
+<div><label>Высота фасада ящика, мм</label><input type="number" id="dFasH" value="0" min="0" step="1" placeholder="напр. 200"></div>
+<div><label>Направляющие</label><select id="rails"><option value="roll" selected>Роликовые</option><option value="ball">Шариковые</option></select></div>
+</div>
+<div class="check"><input type="checkbox" id="dInCut" checked><label for="dInCut" style="margin:0">Включить детали ящиков в общий раскрой ЛДСП</label></div>
+<div class="note">Ширина фасада ящика берётся равной ширине дверного фасада (или всей ширине, если дверей нет). Глубина ящика — ближайшая стандартная направляющая (250–500 мм).</div>
+</section>
+
+<div class="btnrow noPrint">
+<button id="calcBtn">Рассчитать</button>
+<button id="resetBtn">Сбросить</button>
 </div>
 
+<section class="card" id="resParts">
+<h2>Деталировка</h2>
+<table><thead><tr><th>Деталь</th><th>Размер, мм</th><th class="num">Кол-во</th><th class="num">Площадь, м²</th></tr></thead>
+<tbody id="tbParts"></tbody></table>
+<div class="note" id="noteParts"></div>
+</section>
+
+<section class="card" id="resFas">
+<h2>Фасады</h2>
+<table><thead><tr><th>Фасад</th><th>Размер, мм</th><th class="num">Кол-во</th><th class="num">Петли/ручки</th></tr></thead>
+<tbody id="tbFas"></tbody></table>
+<div class="note" id="noteFas"></div>
+</section>
+
+<section class="card" id="resDraw">
+<h2>Ящики</h2>
+<table><thead><tr><th>Деталь ящика</th><th>Размер, мм</th><th class="num">Кол-во</th><th class="num">На 1 ящик</th></tr></thead>
+<tbody id="tbDraw"></tbody></table>
+<div class="note" id="noteDraw"></div>
+</section>
+
+<section class="card" id="resHard">
+<h2>Фурнитура</h2>
+<table><thead><tr><th>Позиция</th><th class="num">Кол-во</th></tr></thead>
+<tbody id="tbHard"></tbody></table>
+</section>
+
+<section class="card" id="resCut">
+<h2>Раскрой ЛДСП</h2>
+<div class="legend noPrint"><span class="l-korp">корпус</span><span class="l-yash">ящики</span><span class="l-fas">фасады</span><span class="l-ots">остаток</span></div>
+<div id="cutBody"></div>
+<div class="note" id="noteCut"></div>
+</section>
+
+<section class="card" id="resFasCut">
+<h2>Раскрой фасадного материала</h2>
+<div id="cutFasBody"></div>
+<div class="note" id="noteCutFas"></div>
+</section>
+
+<section class="card" id="resXdf">
+<h2>ХДФ (задник и дно ящиков)</h2>
+<div id="cutXdfBody"></div>
+<div class="note" id="noteXdf"></div>
+</section>
+
+<section class="card" id="resTot">
+<h2>Итоги</h2>
+<table><tbody id="tbTot"></tbody></table>
+<div class="btnrow noPrint"><button id="printBtn">Печать расчёта</button></div>
+</section>
+</div>
 <script>
-function el(id){ return document.getElementById(id); }
-function fmt(x){ return Math.round(x*10)/10; }
+'use strict';
+var STD_RAILS=[250,300,350,400,450,500];
+var SHEETS={ldsp:[2750,1830],mdf:[2800,2070],hdf:[2800,2070]};
+var COLORS={korp:'#7fb069',fas:'#4a90d9',yash:'#e8944a',xdf:'#d9c7a7'};
+var ZERO='<tr><td colspan="4" class="empty">Показания нулевые: задайте размеры и нажмите «Рассчитать»</td></tr>';
 
-// --- Расчёт размеров фасадов ---
-function facadeDims(W,H,t,n,gap,cover,type){
-  let fW, fH, note;
-  if(type==='overlay'){
-    fH = H + 2*cover - 2*gap;
-    fW = (W + 2*cover - (n+1)*gap) / n;
-    note = 'Накладной: высота = ' + H + ' + 2×' + cover + ' (свес) − 2×' + gap + ' (зазоры) = ' + Math.floor(fH) + ' мм';
-  } else {
-    fH = H - 2*t - 2*gap;
-    fW = (W - 2*t - (n+1)*gap) / n;
-    note = 'Вкладной: высота = ' + H + ' − 2×' + t + ' (стенки) − 2×' + gap + ' (зазоры) = ' + Math.floor(fH) + ' мм';
+function val(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n){return n.toFixed(2);}
+function intFmt(n){return String(Math.round(n));}
+
+// укладка деталей на листы: строки по убыванию высоты
+function pack(parts,sheetW,sheetH,kerf){
+ var sheets=[],cur=null,i,p,row,j,y,placed;
+ var sorted=parts.slice().sort(function(a,b){return b.h-a.h||b.w-a.w;});
+ for(i=0;i<sorted.length;i++){
+  p=sorted[i];placed=false;
+  if(cur){
+   for(j=0;j<cur.rows.length;j++){row=cur.rows[j];
+    if(p.h<=row.h+0.01&&row.used+p.w+kerf<=sheetW+kerf){p.x=row.used;p.y=row.y;row.used+=p.w+kerf;placed=true;break;}}
+   if(!placed){var last=cur.rows[cur.rows.length-1];y=last?last.y+last.h+kerf:0;
+    if(y+p.h<=sheetH+0.01){p.x=0;p.y=y;cur.rows.push({y:y,h:p.h,used:p.w+kerf});placed=true;}}
   }
-  fH = Math.floor(fH);
-  fW = Math.floor(fW*10)/10;
-  return { fW, fH, note };
+  if(!placed){cur={rows:[{y:0,h:p.h,used:p.w+kerf}],parts:[],w:sheetW,h:sheetH};p.x=0;p.y=0;sheets.push(cur);}
+  if(!cur.parts)cur.parts=[];cur.parts.push(p);
+ }
+ return sheets;
 }
 
-// --- Генерация деталей корпуса ---
-function corpusParts(p){
-  const innerW = p.W - 2*p.t;
-  const parts = [
-    {name:'Боковина', w:p.D, h:p.H, qty:2, color:'#a5d6a7'},
-    {name:'Дно',      w:innerW, h:p.D, qty:1, color:'#90caf9'},
-    {name:'Крышка',   w:innerW, h:p.D, qty:1, color:'#80deea'},
-    {name:'Полка',    w:innerW, h:p.D-5, qty:p.shelves, color:'#ffe082'}
-  ];
-  if(p.tsarga) parts.push({name:'Царга', w:innerW, h:100, qty:1, color:'#ce93d8'});
-  return parts;
-}
+function buildParts(){
+ var W=val('W'),H=val('H'),D=val('D'),t=val('T'),sh=val('shelves'),pl=val('plinth');
+ var doors=val('doors'),ov=val('overlap'),gap=val('gap'),drawers=val('drawers'),dFasH=val('dFasH');
+ var hang=document.getElementById('hang').value,fasMat=document.getElementById('fasMat').value;
+ var err='';
+ if(W<=0||H<=0||D<=0)err='Задайте габариты шкафа.';
+ if(W>2400||H>2500||D>1200)err='Проверьте габариты — значения выглядят слишком большими.';
+ if(err)return{err:err};
 
-// --- Раскладка (полками, с поворотом, с учётом пропила) ---
-function pack(parts, sheetW, sheetH, kerf){
-  const inst = [];
-  parts.forEach(pt => { for(let i=0;i<pt.qty;i++) inst.push(pt); });
-  inst.sort((a,b)=> Math.min(b.w,b.h)-Math.min(a.w,a.h) || Math.max(b.w,b.h)-Math.max(a.w,a.h));
+ var parts=[],name;
+ var innerW=W-2*t;
+ // корпус
+ if(pl>0)parts.push({label:'Цоколь',w:W,h:pl,qty:1,mat:'ldsp',c:'korp'});
+ parts.push({label:'Боковина',w:D,h:H,qty:2,mat:'ldsp',c:'korp'});
+ parts.push({label:'Крыша',w:innerW,h:D,qty:1,mat:'ldsp',c:'korp'});
+ parts.push({label:'Дно',w:innerW,h:D,qty:1,mat:'ldsp',c:'korp'});
+ if(sh>0)parts.push({label:'Полка',w:innerW,h:D-20,qty:sh,mat:'ldsp',c:'korp'});
+ if(document.getElementById('hdf').checked)parts.push({label:'Задник ХДФ 3 мм',w:innerW,h:H-2*t-8,qty:1,mat:'hdf3',c:'xdf'});
 
-  const sheets = [];
-  for(const pt of inst){
-    const orients = (pt.w===pt.h) ? [[pt.w,pt.h]] : [[Math.max(pt.w,pt.h), Math.min(pt.w,pt.h)],[Math.min(pt.w,pt.h), Math.max(pt.w,pt.h)]];
-    let placed = false;
-    for(const sh of sheets){
-      for(const [pw,ph] of orients){
-        for(const row of sh.rows){
-          if(ph <= row.h + 0.01 && row.x + pw + kerf <= sheetW){
-            sh.rects.push({x:row.x, y:row.y, w:pw, h:ph, name:pt.name, color:pt.color});
-            row.x += pw + kerf;
-            placed = true; break;
-          }
-        }
-        if(!placed){
-          const last = sh.rows[sh.rows.length-1];
-          const y = sh.rows.length ? last.y + last.h + kerf : kerf;
-          if(y + ph <= sheetH && pw + kerf <= sheetW){
-            sh.rows.push({y, h:ph, x:0});
-            const row = sh.rows[sh.rows.length-1];
-            sh.rects.push({x:0, y:row.y, w:pw, h:ph, name:pt.name, color:pt.color});
-            row.x = pw + kerf;
-            placed = true; break;
-          }
-        }
-        if(placed) break;
-      }
-      if(placed) break;
-    }
-    if(!placed){
-      const sh = {rects:[], rows:[]};
-      sheets.push(sh);
-      let ok = false;
-      for(const [pw,ph] of orients){
-        if(pw + kerf <= sheetW && ph + kerf <= sheetH){
-          sh.rows.push({y:kerf, h:ph, x:pw+kerf});
-          sh.rects.push({x:kerf, y:kerf, w:pw, h:ph, name:pt.name, color:pt.color});
-          ok = true; break;
-        }
-      }
-      if(!ok) sh.rects.push({x:kerf, y:kerf, w:pt.w, h:pt.h, name:pt.name + ' — НЕ ПОМЕЩАЕТСЯ!', color:'#f28b82'});
-    }
+ // фасады дверей
+ var doorH,doorW=0,dn=0;
+ if(doors>0){
+  dn=doors;
+  doorH=H-2*gap;
+  if(hang==='over')doorW=Math.floor((W+2*ov-(doors+1)*gap)/doors);
+  else doorW=Math.floor((innerW-(doors+1)*gap)/doors);
+  var dMat=fasMat==='ldsp16'?'ldsp':(fasMat==='mdf16'?'mdf':'mdf');
+  var dThk=fasMat==='ldsp16'?16:(fasMat==='mdf16'?16:19);
+  parts.push({label:'Фасад двери',w:doorW,h:doorH,qty:dn,mat:dMat,c:'fas',thk:dThk});
+ }
+
+ // ящики
+ var boxW=0,boxD=0,sideH=0,railLen=0,dFasW=0;
+ if(drawers>0&&dFasH>0){
+  dFasW=dn>0?doorW:(hang==='inset'?Math.floor(innerW-2*gap):Math.floor(W+2*ov-2*gap));
+  boxW=Math.max(80,innerW-26);boxD=D-30;
+  var ok=STD_RAILS.filter(function(s){return s<=boxD;});
+  railLen=ok.length?ok[ok.length-1]:STD_RAILS[0];
+  sideH=Math.max(80,dFasH-40);
+  parts.push({label:'Фасад ящика',w:dFasW,h:dFasH,qty:drawers,mat:dMat||'ldsp',c:'fas',thk:dThk||16});
+  if(document.getElementById('dInCut').checked){
+   parts.push({label:'Боковина ящика',w:railLen,h:sideH,qty:drawers*2,mat:'ldsp',c:'yash'});
+   parts.push({label:'Передняя/задняя стенка ящика',w:boxW-2*t,h:sideH,qty:drawers*2,mat:'ldsp',c:'yash'});
   }
-  return sheets;
+  parts.push({label:'Дно ящика ХДФ 4 мм',w:boxW-2*t,h:railLen,qty:drawers,mat:'hdf4',c:'xdf'});
+ }
+ return{parts:parts,W:W,H:H,D:D,t:t,sh:sh,pl:pl,doors:dn,doorW:doorW,doorH:doorH,
+  drawers:drawers,dFasW:dFasW,dFasH:dFasH,boxW:boxW,boxD:boxD,sideH:sideH,railLen:railLen,
+  hang:hang,fasMat:fasMat,err:''};
 }
 
-// --- Таблица деталей ---
-function partsTable(parts){
-  let area=0, edge=0;
-  let rows = parts.map(pt=>{
-    const a = pt.w*pt.h*pt.qty/1e6;
-    const e = (pt.edgeAll ? 2*(pt.w+pt.h) : pt.edgeFront ? (pt.qty*2*pt.h + 2*pt.w) : pt.qty*2*pt.h)/1000;
-    area+=a; edge+=e;
-    return '<tr><td>'+pt.name+'</td><td class="num">'+fmt(pt.w)+' × '+fmt(pt.h)+'</td><td class="num">'+pt.qty+'</td>'+
-           '<td class="num">'+fmt(a)+' м²</td><td class="num">'+fmt(e)+' м</td></tr>';
-  }).join('');
-  return '<table><tr><th>Деталь</th><th>Размер, мм</th><th>Кол-во</th><th>Площадь</th><th>Кромка</th></tr>'+
-         rows+'<tr><th colspan="3">Итого</th><th class="num">'+fmt(area)+' м²</th><th class="num">'+fmt(edge)+' м</th></tr></table>';
+function areaSheet(list,mat){var a=0,i;for(i=0;i<list.length;i++)a+=list[i].w*list[i].h*list[i].qty;return a/1e6;}
+
+function calc(){
+ var r=buildParts();
+ var i,k,shown=r.err?'<tr><td colspan="4" class="empty">'+r.err+'</td></tr>':'';
+ if(r.err){renderZero(r.err);return;}
+ var kerf=4;
+
+ // деталировка
+ var rows='',totA=0,totPcs=0;
+ for(i=0;i<r.parts.length;i++){var p=r.parts[i];var a=p.w*p.h*p.qty/1e6;totA+=a;totPcs+=p.qty;
+  rows+='<tr><td>'+p.label+'</td><td>'+p.w+' × '+p.h+'</td><td class="num">'+p.qty+'</td><td class="num">'+fmt(a)+'</td></tr>';}
+ document.getElementById('tbParts').innerHTML=rows;
+ document.getElementById('noteParts').innerHTML='Итого деталей: <b>'+totPcs+'</b>, площадь: <b>'+fmt(totA)+' м²</b> (без учёта пропила)';
+
+ // фасады
+ var fasRows='',loops=0;
+ if(r.doors>0){var lh=r.doorH<=900?2:(r.doorH<=1600?3:(r.doorH<=2000?4:5));loops=lh*r.doors;
+  fasRows+='<tr><td>Дверной фасад ('+(r.hang==='over'?'накладной':'вкладной')+')</td><td>'+r.doorW+' × '+r.doorH+'</td><td class="num">'+r.doors+'</td><td class="num">'+lh+' петли</td></tr>';}
+ if(r.drawers>0)fasRows+='<tr><td>Фасад ящика</td><td>'+r.dFasW+' × '+r.dFasH+'</td><td class="num">'+r.drawers+'</td><td class="num">1 ручка</td></tr>';
+ if(!fasRows)fasRows=ZERO;
+ document.getElementById('tbFas').innerHTML=fasRows;
+ var noteF=r.doors>0?'Петли всего: <b>'+loops+'</b>. ':'';
+ if(r.drawers>0)noteF+='Фасады ящиков кромкуются по периметру. ';
+ document.getElementById('noteFas').innerHTML=noteF||'';
+
+ // ящики
+ var drawRows='';
+ if(r.drawers>0){
+  drawRows+='<tr><td>Фасад ящика</td><td>'+r.dFasW+' × '+r.dFasH+'</td><td class="num">'+r.drawers+'</td><td class="num">1</td></tr>';
+  drawRows+='<tr><td>Боковина ящика</td><td>'+r.railLen+' × '+r.sideH+'</td><td class="num">'+r.drawers*2+'</td><td class="num">2</td></tr>';
+  drawRows+='<tr><td>Передняя/задняя стенка</td><td>'+(r.boxW-2*r.t)+' × '+r.sideH+'</td><td class="num">'+r.drawers*2+'</td><td class="num">2</td></tr>';
+  drawRows+='<tr><td>Дно ХДФ 4 мм</td><td>'+(r.boxW-2*r.t)+' × '+r.railLen+'</td><td class="num">'+r.drawers+'</td><td class="num">1</td></tr>';
+ }else drawRows=ZERO;
+ document.getElementById('tbDraw').innerHTML=drawRows;
+ document.getElementById('noteDraw').innerHTML=r.drawers>0?('Габарит ящика: <b>'+r.boxW+' × '+r.boxD+' мм</b> (внутр. '+r.boxW+' мм). Направляющие: <b>'+r.railLen+' мм</b> — ближайшая стандартная к глубине корпуса.'):'';
+
+ // фурнитура
+ var hard=[];
+ if(r.doors>0)hard.push(['Петли, шт',loops]);
+ if(r.drawers>0)hard.push(['Направляющие, компл. ('+(document.getElementById('rails').value==='roll'?'роликовые':'шариковые')+')',r.drawers]);
+ var handles=r.doors+r.drawers;if(handles>0)hard.push(['Ручки, шт',handles]);
+ var conf=(2+r.sh)*4;if(conf>0)hard.push(['Конфирматы, шт',conf]);
+ if(r.sh>0)hard.push(['Полкодержатели, шт',r.sh*4]);
+ var screws=Math.ceil(conf*2+loops*3+handles*2+(r.drawers*8));if(screws>0)hard.push(['Саморезы, шт (примерно)',screws]);
+ var hr='';for(i=0;i<hard.length;i++)hr+='<tr><td>'+hard[i][0]+'</td><td class="num">'+hard[i][1]+'</td></tr>';
+ document.getElementById('tbHard').innerHTML=hr||ZERO;
+
+ // кромка ПВХ: корпус и стенки ящиков
+ var edge=0;
+ for(i=0;i<r.parts.length;i++){p=r.parts[i];
+  if(p.label==='Боковина')edge+=p.h*p.qty; // переднее ребро боковин
+  if(p.label==='Крыша'||p.label==='Дно'||p.label==='Полка')edge+=p.w*p.qty;
+  if(p.label==='Цоколь')edge+=p.w;
+  if(p.label==='Боковина ящика'||p.label==='Передняя/задняя стенка ящика')edge+=2*(p.w+p.h)*p.qty;
+ }
+ // фасады: двери — если чекбокс включён, фасады ящиков — всегда по периметру
+ var edgeF=0;
+ for(i=0;i<r.parts.length;i++){p=r.parts[i];
+  if(p.label==='Фасад двери'&&document.getElementById('edgeFas').checked)edgeF+=2*(p.w+p.h)*p.qty;
+  if(p.label==='Фасад ящика')edgeF+=2*(p.w+p.h)*p.qty;
+ }
+
+ // раскрой ЛДСП (корпус + ящики)
+ var ldsp=[];for(i=0;i<r.parts.length;i++){p=r.parts[i];if(p.mat==='ldsp'&&p.label.indexOf('Фасад')<0)ldsp.push({w:p.w,h:p.h,qty:p.qty,label:p.label,c:p.c});}
+ var expanded=[];for(i=0;i<ldsp.length;i++){p=ldsp[i];for(k=0;k<p.qty;k++)expanded.push({w:p.w,h:p.h,label:p.label,c:p.c});}
+ var sheets=pack(expanded,SHEETS.ldsp[0],SHEETS.ldsp[1],kerf);
+ renderCut(sheets,SHEETS.ldsp,'cutBody',SHEETS.ldsp[0],SHEETS.ldsp[1]);
+ document.getElementById('noteCut').innerHTML='Листов ЛДСП 2750×1830: <b>'+sheets.length+'</b>. С учётом пропила 4 мм.';
+
+ // раскрой фасадного материала
+ var fas=[];
+ for(i=0;i<r.parts.length;i++){p=r.parts[i];if(p.label==='Фасад двери'||p.label==='Фасад ящика')for(k=0;k<p.qty;k++)fas.push({w:p.w,h:p.h,label:p.label,c:'fas'});}
+ var matSheet=r.fasMat==='ldsp16'?SHEETS.ldsp:SHEETS.mdf;
+ var fasSheets=pack(fas,matSheet[0],matSheet[1],kerf);
+ if(fas.length){renderCut(fasSheets,matSheet,'cutFasBody',matSheet[0],matSheet[1]);
+  document.getElementById('noteCutFas').innerHTML='Листов: <b>'+fasSheets.length+'</b>. Материал: '+(r.fasMat==='ldsp16'?'ЛДСП 16 мм, 2750×1830':(r.fasMat==='mdf16'?'МДФ 16 мм, 2800×2070':'МДФ 19 мм, 2800×2070'))+'.';}
+ else{document.getElementById('cutFasBody').innerHTML='<div class="empty">Фасады не заданы.</div>';document.getElementById('noteCutFas').innerHTML='';}
+
+ // ХДФ
+ var xdf=[];
+ for(i=0;i<r.parts.length;i++){p=r.parts[i];if(p.mat==='hdf3'||p.mat==='hdf4')for(k=0;k<p.qty;k++)xdf.push({w:p.w,h:p.h,label:p.label,c:'xdf'});}
+ var xdfSheets=pack(xdf,SHEETS.hdf[0],SHEETS.hdf[1],kerf);
+ if(xdf.length){renderCut(xdfSheets,SHEETS.hdf,'cutXdfBody',SHEETS.hdf[0],SHEETS.hdf[1]);
+  document.getElementById('noteXdf').innerHTML='Листов ХДФ 2800×2070: <b>'+xdfSheets.length+'</b>.';}
+ else{document.getElementById('cutXdfBody').innerHTML='<div class="empty">Задник и ящики не заданы.</div>';document.getElementById('noteXdf').innerHTML='';}
+
+ // итоги
+ var tot=[
+  ['Площадь деталей ЛДСП',fmt(areaSheet(ldsp))+' м²'],
+  ['Листов ЛДСП',intFmt(sheets.length)],
+  ['Площадь фасадного материала',fmt(areaSheet(fas))+' м²'],
+  ['Листов фасадного материала',intFmt(fasSheets.length)],
+  ['Листов ХДФ',intFmt(xdfSheets.length)],
+  ['Кромка ПВХ (корпус)',fmt(edge/1000)+' м'],
+  ['Кромка ПВХ (фасады)',fmt(edgeF/1000)+' м'],
+  ['Фурнитура всего позиций',intFmt(loops+r.drawers*2+handles+conf+(r.sh>0?r.sh*4:0))]
+ ];
+ var trs='';for(i=0;i<tot.length;i++)trs+='<tr><td class="total">'+tot[i][0]+'</td><td class="num total">'+tot[i][1]+'</td></tr>';
+ document.getElementById('tbTot').innerHTML=trs;
 }
 
-// --- SVG схема листа ---
-function sheetSVG(sh, sheetW, sheetH){
-  const used = sh.rects.reduce((s,r)=>s+r.w*r.h,0)/(sheetW*sheetH)*100;
-  let svg = '<svg viewBox="0 0 '+sheetW+' '+sheetH+'" preserveAspectRatio="xMidYMid meet">';
-  svg += '<rect x="0" y="0" width="'+sheetW+'" height="'+sheetH+'" fill="#f7f9fc" stroke="#c9d2e0" stroke-width="2"/>';
-  for(const r of sh.rects){
-    svg += '<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+r.color+'" stroke="#445" stroke-width="1.2" opacity="0.92">'+
-           '<title>'+r.name+': '+fmt(r.w)+' × '+fmt(r.h)+' мм</title></rect>';
-    if(r.w>140 && r.h>70){
-      svg += '<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2-6)+'" font-size="'+Math.min(26,sheetW/38)+'" text-anchor="middle" fill="#222">'+r.name+'</text>';
-      svg += '<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2+16)+'" font-size="'+Math.min(22,sheetW/46)+'" text-anchor="middle" fill="#444">'+fmt(r.w)+' × '+fmt(r.h)+'</text>';
-    }
+function renderZero(msg){
+ document.getElementById('tbParts').innerHTML='<tr><td colspan="4" class="empty">'+msg+'</td></tr>';
+ document.getElementById('tbFas').innerHTML=ZERO;
+ document.getElementById('tbDraw').innerHTML=ZERO;
+ document.getElementById('tbHard').innerHTML=ZERO;
+ document.getElementById('cutBody').innerHTML='<div class="empty">Нет данных для раскроя.</div>';
+ document.getElementById('cutFasBody').innerHTML='<div class="empty">Нет данных для раскроя.</div>';
+ document.getElementById('cutXdfBody').innerHTML='<div class="empty">Нет данных для раскроя.</div>';
+ document.getElementById('noteParts').innerHTML='';document.getElementById('noteFas').innerHTML='';
+ document.getElementById('noteDraw').innerHTML='';document.getElementById('noteCut').innerHTML='';
+ document.getElementById('noteCutFas').innerHTML='';document.getElementById('noteXdf').innerHTML='';
+ document.getElementById('tbTot').innerHTML='<tr><td class="total">Площадь деталей ЛДСП</td><td class="num total">0,00 м²</td></tr>'+
+ '<tr><td class="total">Листов ЛДСП</td><td class="num total">0</td></tr>'+
+ '<tr><td class="total">Листов ХДФ</td><td class="num total">0</td></tr>'+
+ '<tr><td class="total">Кромка ПВХ</td><td class="num total">0,00 м</td></tr>';
+}
+
+function renderCut(sheets,sheetSize,elId,sheetW,sheetH){
+ if(!sheets.length){document.getElementById(elId).innerHTML='<div class="empty">Нет деталей для раскроя.</div>';return;}
+ var maxShow=Math.min(sheets.length,6),html='',s,i,p,scale=Math.min(660/sheetW,220/sheetH);
+ for(i=0;i<maxShow;i++){s=sheets[i];
+  html+='<div class="sheetTitle">Лист '+(i+1)+(i===0&&sheets.length>maxShow?' (показаны первые '+maxShow+' из '+sheets.length+')':'')+'</div>';
+  html+='<div class="scheme"><svg width="'+(sheetW*scale)+'" height="'+(sheetH*scale)+'" viewBox="0 0 '+sheetW+' '+sheetH+'">';
+  html+='<rect x="0" y="0" width="'+sheetW+'" height="'+sheetH+'" fill="#e8e0cf" stroke="#b7a98c" stroke-width="6"/>';
+  for(var j=0;j<s.parts.length;j++){p=s.parts[j];
+   var c=COLORS[p.c]||'#ccc';
+   html+='<rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" fill="'+c+'" fill-opacity="0.85" stroke="#4a3a28" stroke-width="3"/>';
+   if(p.w*scale>60&&p.h*scale>24)html+='<text x="'+(p.x+6)+'" y="'+(p.y+18)+'" font-size="'+Math.max(11,Math.min(22,p.w*scale/8))+'" fill="#2e2418" font-family="Manrope,sans-serif">'+p.w+'×'+p.h+'</text>';
   }
-  svg += '</svg>';
-  return '<div class="sheet-block"><div class="cap">Лист '+sheetW+' × '+sheetH+' мм — заполнение '+fmt(used)+'%</div>'+svg+'</div>';
+  html+='</svg></div>';
+ }
+ document.getElementById(elId).innerHTML=html;
 }
 
-function sheetsBlock(sheets, w, h){
-  return sheets.map((sh,i)=> '<h3>Лист '+(i+1)+'</h3>'+sheetSVG(sh,w,h)).join('');
+function reset(){
+ var ids=['W','H','D','shelves','plinth','doors','dFasH','drawers'];
+ ids.forEach(function(id){document.getElementById(id).value='0';});
+ document.getElementById('overlap').value='16';document.getElementById('gap').value='3';
+ renderZero('Показания нулевые: задайте размеры и нажмите «Рассчитать»');
 }
-
-// --- Петли по высоте фасада ---
-function hingesPerDoor(h){
-  if(h<=900) return 2;
-  if(h<=1600) return 3;
-  if(h<=2000) return 4;
-  return 5;
-}
-
-function calculate(){
-  const p = {
-    W:+el('W').value, H:+el('H').value, D:+el('D').value,
-    t:+el('t').value, shelves:+el('shelves').value, kerf:+el('kerf').value,
-    tsarga: el('tsarga').checked, hdf: el('hdf').checked,
-    facType: el('facType').value, doors:+el('doors').value, gap:+el('gap').value,
-    cover:+el('cover').value, facMat: el('facMat').value
-  };
-  const [cw,ch] = el('sheetCorpus').value.split(',').map(Number);
-  const [fw,fh] = el('sheetFac').value.split(',').map(Number);
-  let out = '';
-
-  // === КОРПУС ===
-  const parts = corpusParts(p);
-  const hdfParts = p.hdf ? [{name:'Задник (ХДФ 3 мм)', w:p.W-4, h:p.H-4, qty:1, color:'#b0bec5', edgeAll:false}] : [];
-  const corpusSheets = pack(parts, cw, ch, p.kerf);
-  const corpusArea = parts.reduce((s,pt)=>s+pt.w*pt.h*pt.qty,0)/1e6;
-  const hdfArea = hdfParts.reduce((s,pt)=>s+pt.w*pt.h*pt.qty,0)/1e6;
-  const hdfSheets = p.hdf ? pack(hdfParts, cw, ch, p.kerf) : [];
-  let corpusEdge = 2*p.H /*боковины*/ + 2*(p.W-2*p.t) /*дно+крышка*/ + p.shelves*2*(p.W-2*p.t) /*полки*/;
-  if(p.tsarga) corpusEdge += (p.W-2*p.t);
-  corpusEdge/=1000;
-
-  out += '<div class="card"><h2>Деталировка корпуса (ЛДСП '+p.t+' мм)</h2>'+partsTable(parts)+
-    '<p class="totals">Площадь деталей: <b>'+fmt(corpusArea)+' м²</b> · Листов: <b>'+corpusSheets.length+'</b> · Кромка ПВХ 2 мм (лицевые торцы): <b>'+fmt(corpusEdge)+' м</b></p>'+
-    (p.hdf ? '<p class="totals">Задник ХДФ 3 мм: '+fmt(hdfArea)+' м² — '+(hdfSheets.length?'отдельный лист':'')+'</p>' : '')+
-    '<h3>Раскрой ЛДСП</h3>'+sheetsBlock(corpusSheets, cw, ch)+
-    (p.hdf ? '<h3>Раскрой ХДФ</h3>'+sheetsBlock(hdfSheets, cw, ch) : '')+
-    '</div>';
-
-  // === ФАСАДЫ ===
-  const fd = facadeDims(p.W, p.H, p.t, p.doors, p.gap, p.cover, p.facType);
-  const matName = p.facMat==='16' ? 'ЛДСП 16 мм' : p.facMat==='16м' ? 'МДФ 16 мм' : 'МДФ 19 мм';
-  const facThick = p.facMat==='19м' ? 19 : 16;
-  const facParts = [{name:'Дверь', w:fd.fW, h:fd.fH, qty:p.doors, color:'#ffab91', edgeAll:true}];
-  const facSheets = pack(facParts, fw, fh, p.kerf);
-  const facArea = facParts.reduce((s,pt)=>s+pt.w*pt.h*pt.qty,0)/1e6;
-  const facEdge = p.doors * 2*(fd.fW+fd.fH)/1000;
-
-  out += '<div class="card"><h2>Расчёт фасадов ('+matName+')</h2>'+
-    '<p class="note">'+fd.note+'<br>Ширина одной двери: (' + (p.facType==='overlay' ? p.W+' + 2×'+p.cover : p.W+' − 2×'+p.t) +
-    ' − '+(p.doors+1)+'×'+p.gap+' зазоров) ÷ '+p.doors+' = <b>'+fmt(fd.fW)+' мм</b>. Размер округлён вниз, зазор можно увеличить фрезеровкой/петлями.</p>'+
-    partsTable(facParts)+
-    '<p class="totals">Площадь фасадов: <b>'+fmt(facArea)+' м²</b> · Листов ('+matName+'): <b>'+facSheets.length+'</b> · Кромка по периметру (4 стороны): <b>'+fmt(facEdge)+' м</b></p>'+
-    '<h3>Раскрой фасадного материала</h3>'+sheetsBlock(facSheets, fw, fh)+
-    '<p class="note">⚠️ Фасады считаются с кромкой по всем четырём сторонам. Если фасады из МДФ под покраску — кромка не нужна, укажите это в заказе. Нестандартные радиусные/фигурные фасады этим расчётом не покрываются.</p>'+
-    '</div>';
-
-  // === ФУРНИТУРА ===
-  const hinges = hingesPerDoor(fd.fH) * p.doors;
-  const rows = [
-    ['Петли (накладные, без доводчика)', hinges, 'по '+hingesPerDoor(fd.fH)+' на дверь высотой '+fd.fH+' мм'],
-    ['Ручки', p.doors, 'по 1 на дверь'],
-    ['Полкодержатели', p.shelves*4, 'по 4 на полку'],
-    ['Конфирматы 7×50', 8, 'каркас: дно, крышка, царга'],
-    ['Шканты 8×30', 8, 'центровка корпуса'],
-    ['Саморезы 3,5×16', '1 пачка', 'крепление ХДФ, фурнитуры'],
-    ['Регулируемые опоры', 4, 'по углам'],
-    ['Кромка ПВХ 2 мм (корпус, лицевые торцы)', fmt(corpusEdge)+' м', 'запас +10%'],
-    ['Кромка ПВХ 2 мм (фасады, по периметру)', fmt(facEdge)+' м', 'запас +10%']
-  ];
-  out += '<div class="card"><h2>Фурнитура и крепёж</h2><table><tr><th>Позиция</th><th>Кол-во</th><th>Примечание</th></tr>'+
-    rows.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table></div>';
-
-  el('out').innerHTML = out;
-}
+document.getElementById('calcBtn').addEventListener('click',calc);
+document.getElementById('resetBtn').addEventListener('click',reset);
+document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+renderZero('Показания нулевые: задайте размеры и нажмите «Рассчитать»');
 </script>
 </body>
 </html>
