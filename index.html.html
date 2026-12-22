@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор раскроя мебели</title>
+<style>
+  :root { --accent:#2f6fed; --bg:#f4f6fa; --card:#ffffff; --line:#e3e7ef; --text:#222; }
+  * { box-sizing:border-box; }
+  body { font-family:'Segoe UI', Arial, sans-serif; margin:0; background:var(--bg); color:var(--text); }
+  header { background:var(--accent); color:#fff; padding:14px 24px; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  .wrap { display:flex; gap:20px; padding:20px; max-width:1400px; margin:0 auto; align-items:flex-start; }
+  .panel { width:320px; flex:none; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; position:sticky; top:16px; }
+  .results { flex:1; min-width:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 12px; font-size:17px; }
+  .card h3 { margin:16px 0 8px; font-size:14px; color:#555; }
+  label { display:block; margin:10px 0 3px; font-size:13px; color:#555; }
+  input, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { margin-top:14px; padding:10px 16px; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; }
+  button.ghost { background:#eef2fb; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+  th { background:#f0f3f9; font-weight:600; }
+  .num { text-align:right; white-space:nowrap; }
+  .totals b { color:var(--accent); }
+  .sheet-block { margin-top:14px; }
+  .sheet-block .cap { font-size:13px; color:#555; margin-bottom:6px; }
+  svg { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fbfcfe; }
+  .note { font-size:12.5px; color:#777; margin-top:6px; }
+  .warn { color:#b25e00; }
+  legend { font-size:13px; font-weight:600; color:var(--accent); padding:0 6px; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin-top:12px; padding:8px 12px 12px; }
+  @media print {
+    .panel, header, button { display:none !important; }
+    body { background:#fff; }
+    .card { break-inside:avoid; border:none; padding:0 0 12px; }
+    .wrap { display:block; padding:0; }
+  }
+</style>
+</head>
+<body>
+<header><h1>🪚 Калькулятор раскроя мебели — корпус и фасады</h1></header>
+
+<div class="wrap">
+  <div class="panel">
+    <fieldset>
+      <legend>Корпус</legend>
+      <div class="row2">
+        <div><label>Ширина, мм</label><input type="number" id="W" value="800"></div>
+        <div><label>Высота, мм</label><input type="number" id="H" value="1800"></div>
+      </div>
+      <div class="row2">
+        <div><label>Глубина, мм</label><input type="number" id="D" value="450"></div>
+        <div><label>Полок</label><input type="number" id="shelves" value="2" min="0"></div>
+      </div>
+      <div class="row2">
+        <div><label>Толщина ЛДСП</label>
+          <select id="t"><option value="16" selected>16 мм</option><option value="18">18 мм</option></select></div>
+        <div><label>Пропил, мм</label><input type="number" id="kerf" value="4" step="0.5"></div>
+      </div>
+      <label>Формат листа корпуса</label>
+      <select id="sheetCorpus">
+        <option value="2750,1830">2750 × 1830</option>
+        <option value="2800,2070">2800 × 2070</option>
+        <option value="2440,1830">2440 × 1830</option>
+      </select>
+      <label style="margin-top:10px"><input type="checkbox" id="tsarga" checked style="width:auto"> Царга под крышкой</label>
+      <label><input type="checkbox" id="hdf" checked style="width:auto"> Задник ХДФ 3 мм</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Фасады</legend>
+      <label>Тип навески</label>
+      <select id="facType">
+        <option value="overlay" selected>Накладной (фасад сверху)</option>
+        <option value="inset">Вкладной (в проём)</option>
+      </select>
+      <div class="row2">
+        <div><label>Дверей</label>
+          <select id="doors"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        <div><label>Зазор, мм</label><input type="number" id="gap" value="3" step="0.5" min="0"></div>
+      </div>
+      <label>Свес, мм <span class="note">(для накладного)</span></label>
+      <input type="number" id="cover" value="16" step="1" min="0">
+      <label>Материал фасадов</label>
+      <select id="facMat">
+        <option value="16" selected>ЛДСП 16 мм</option>
+        <option value="16м">МДФ 16 мм</option>
+        <option value="19м">МДФ 19 мм</option>
+      </select>
+      <label>Формат листа фасадов</label>
+      <select id="sheetFac">
+        <option value="2800,2070" selected>2800 × 2070</option>
+        <option value="2750,1830">2750 × 1830</option>
+        <option value="2440,1830">2440 × 1830</option>
+      </select>
+    </fieldset>
+
+    <button onclick="calculate()">Рассчитать</button>
+    <button class="ghost" onclick="window.print()">Печать</button>
+  </div>
+
+  <div class="results" id="out"><div class="card note">Задайте параметры слева и нажмите «Рассчитать».</div></div>
+</div>
+
+<script>
+function el(id){ return document.getElementById(id); }
+function fmt(x){ return Math.round(x*10)/10; }
+
+// --- Расчёт размеров фасадов ---
+function facadeDims(W,H,t,n,gap,cover,type){
+  let fW, fH, note;
+  if(type==='overlay'){
+    fH = H + 2*cover - 2*gap;
+    fW = (W + 2*cover - (n+1)*gap) / n;
+    note = 'Накладной: высота = ' + H + ' + 2×' + cover + ' (свес) − 2×' + gap + ' (зазоры) = ' + Math.floor(fH) + ' мм';
+  } else {
+    fH = H - 2*t - 2*gap;
+    fW = (W - 2*t - (n+1)*gap) / n;
+    note = 'Вкладной: высота = ' + H + ' − 2×' + t + ' (стенки) − 2×' + gap + ' (зазоры) = ' + Math.floor(fH) + ' мм';
+  }
+  fH = Math.floor(fH);
+  fW = Math.floor(fW*10)/10;
+  return { fW, fH, note };
+}
+
+// --- Генерация деталей корпуса ---
+function corpusParts(p){
+  const innerW = p.W - 2*p.t;
+  const parts = [
+    {name:'Боковина', w:p.D, h:p.H, qty:2, color:'#a5d6a7'},
+    {name:'Дно',      w:innerW, h:p.D, qty:1, color:'#90caf9'},
+    {name:'Крышка',   w:innerW, h:p.D, qty:1, color:'#80deea'},
+    {name:'Полка',    w:innerW, h:p.D-5, qty:p.shelves, color:'#ffe082'}
+  ];
+  if(p.tsarga) parts.push({name:'Царга', w:innerW, h:100, qty:1, color:'#ce93d8'});
+  return parts;
+}
+
+// --- Раскладка (полками, с поворотом, с учётом пропила) ---
+function pack(parts, sheetW, sheetH, kerf){
+  const inst = [];
+  parts.forEach(pt => { for(let i=0;i<pt.qty;i++) inst.push(pt); });
+  inst.sort((a,b)=> Math.min(b.w,b.h)-Math.min(a.w,a.h) || Math.max(b.w,b.h)-Math.max(a.w,a.h));
+
+  const sheets = [];
+  for(const pt of inst){
+    const orients = (pt.w===pt.h) ? [[pt.w,pt.h]] : [[Math.max(pt.w,pt.h), Math.min(pt.w,pt.h)],[Math.min(pt.w,pt.h), Math.max(pt.w,pt.h)]];
+    let placed = false;
+    for(const sh of sheets){
+      for(const [pw,ph] of orients){
+        for(const row of sh.rows){
+          if(ph <= row.h + 0.01 && row.x + pw + kerf <= sheetW){
+            sh.rects.push({x:row.x, y:row.y, w:pw, h:ph, name:pt.name, color:pt.color});
+            row.x += pw + kerf;
+            placed = true; break;
+          }
+        }
+        if(!placed){
+          const last = sh.rows[sh.rows.length-1];
+          const y = sh.rows.length ? last.y + last.h + kerf : kerf;
+          if(y + ph <= sheetH && pw + kerf <= sheetW){
+            sh.rows.push({y, h:ph, x:0});
+            const row = sh.rows[sh.rows.length-1];
+            sh.rects.push({x:0, y:row.y, w:pw, h:ph, name:pt.name, color:pt.color});
+            row.x = pw + kerf;
+            placed = true; break;
+          }
+        }
+        if(placed) break;
+      }
+      if(placed) break;
+    }
+    if(!placed){
+      const sh = {rects:[], rows:[]};
+      sheets.push(sh);
+      let ok = false;
+      for(const [pw,ph] of orients){
+        if(pw + kerf <= sheetW && ph + kerf <= sheetH){
+          sh.rows.push({y:kerf, h:ph, x:pw+kerf});
+          sh.rects.push({x:kerf, y:kerf, w:pw, h:ph, name:pt.name, color:pt.color});
+          ok = true; break;
+        }
+      }
+      if(!ok) sh.rects.push({x:kerf, y:kerf, w:pt.w, h:pt.h, name:pt.name + ' — НЕ ПОМЕЩАЕТСЯ!', color:'#f28b82'});
+    }
+  }
+  return sheets;
+}
+
+// --- Таблица деталей ---
+function partsTable(parts){
+  let area=0, edge=0;
+  let rows = parts.map(pt=>{
+    const a = pt.w*pt.h*pt.qty/1e6;
+    const e = (pt.edgeAll ? 2*(pt.w+pt.h) : pt.edgeFront ? (pt.qty*2*pt.h + 2*pt.w) : pt.qty*2*pt.h)/1000;
+    area+=a; edge+=e;
+    return '<tr><td>'+pt.name+'</td><td class="num">'+fmt(pt.w)+' × '+fmt(pt.h)+'</td><td class="num">'+pt.qty+'</td>'+
+           '<td class="num">'+fmt(a)+' м²</td><td class="num">'+fmt(e)+' м</td></tr>';
+  }).join('');
+  return '<table><tr><th>Деталь</th><th>Размер, мм</th><th>Кол-во</th><th>Площадь</th><th>Кромка</th></tr>'+
+         rows+'<tr><th colspan="3">Итого</th><th class="num">'+fmt(area)+' м²</th><th class="num">'+fmt(edge)+' м</th></tr></table>';
+}
+
+// --- SVG схема листа ---
+function sheetSVG(sh, sheetW, sheetH){
+  const used = sh.rects.reduce((s,r)=>s+r.w*r.h,0)/(sheetW*sheetH)*100;
+  let svg = '<svg viewBox="0 0 '+sheetW+' '+sheetH+'" preserveAspectRatio="xMidYMid meet">';
+  svg += '<rect x="0" y="0" width="'+sheetW+'" height="'+sheetH+'" fill="#f7f9fc" stroke="#c9d2e0" stroke-width="2"/>';
+  for(const r of sh.rects){
+    svg += '<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+r.color+'" stroke="#445" stroke-width="1.2" opacity="0.92">'+
+           '<title>'+r.name+': '+fmt(r.w)+' × '+fmt(r.h)+' мм</title></rect>';
+    if(r.w>140 && r.h>70){
+      svg += '<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2-6)+'" font-size="'+Math.min(26,sheetW/38)+'" text-anchor="middle" fill="#222">'+r.name+'</text>';
+      svg += '<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2+16)+'" font-size="'+Math.min(22,sheetW/46)+'" text-anchor="middle" fill="#444">'+fmt(r.w)+' × '+fmt(r.h)+'</text>';
+    }
+  }
+  svg += '</svg>';
+  return '<div class="sheet-block"><div class="cap">Лист '+sheetW+' × '+sheetH+' мм — заполнение '+fmt(used)+'%</div>'+svg+'</div>';
+}
+
+function sheetsBlock(sheets, w, h){
+  return sheets.map((sh,i)=> '<h3>Лист '+(i+1)+'</h3>'+sheetSVG(sh,w,h)).join('');
+}
+
+// --- Петли по высоте фасада ---
+function hingesPerDoor(h){
+  if(h<=900) return 2;
+  if(h<=1600) return 3;
+  if(h<=2000) return 4;
+  return 5;
+}
+
+function calculate(){
+  const p = {
+    W:+el('W').value, H:+el('H').value, D:+el('D').value,
+    t:+el('t').value, shelves:+el('shelves').value, kerf:+el('kerf').value,
+    tsarga: el('tsarga').checked, hdf: el('hdf').checked,
+    facType: el('facType').value, doors:+el('doors').value, gap:+el('gap').value,
+    cover:+el('cover').value, facMat: el('facMat').value
+  };
+  const [cw,ch] = el('sheetCorpus').value.split(',').map(Number);
+  const [fw,fh] = el('sheetFac').value.split(',').map(Number);
+  let out = '';
+
+  // === КОРПУС ===
+  const parts = corpusParts(p);
+  const hdfParts = p.hdf ? [{name:'Задник (ХДФ 3 мм)', w:p.W-4, h:p.H-4, qty:1, color:'#b0bec5', edgeAll:false}] : [];
+  const corpusSheets = pack(parts, cw, ch, p.kerf);
+  const corpusArea = parts.reduce((s,pt)=>s+pt.w*pt.h*pt.qty,0)/1e6;
+  const hdfArea = hdfParts.reduce((s,pt)=>s+pt.w*pt.h*pt.qty,0)/1e6;
+  const hdfSheets = p.hdf ? pack(hdfParts, cw, ch, p.kerf) : [];
+  let corpusEdge = 2*p.H /*боковины*/ + 2*(p.W-2*p.t) /*дно+крышка*/ + p.shelves*2*(p.W-2*p.t) /*полки*/;
+  if(p.tsarga) corpusEdge += (p.W-2*p.t);
+  corpusEdge/=1000;
+
+  out += '<div class="card"><h2>Деталировка корпуса (ЛДСП '+p.t+' мм)</h2>'+partsTable(parts)+
+    '<p class="totals">Площадь деталей: <b>'+fmt(corpusArea)+' м²</b> · Листов: <b>'+corpusSheets.length+'</b> · Кромка ПВХ 2 мм (лицевые торцы): <b>'+fmt(corpusEdge)+' м</b></p>'+
+    (p.hdf ? '<p class="totals">Задник ХДФ 3 мм: '+fmt(hdfArea)+' м² — '+(hdfSheets.length?'отдельный лист':'')+'</p>' : '')+
+    '<h3>Раскрой ЛДСП</h3>'+sheetsBlock(corpusSheets, cw, ch)+
+    (p.hdf ? '<h3>Раскрой ХДФ</h3>'+sheetsBlock(hdfSheets, cw, ch) : '')+
+    '</div>';
+
+  // === ФАСАДЫ ===
+  const fd = facadeDims(p.W, p.H, p.t, p.doors, p.gap, p.cover, p.facType);
+  const matName = p.facMat==='16' ? 'ЛДСП 16 мм' : p.facMat==='16м' ? 'МДФ 16 мм' : 'МДФ 19 мм';
+  const facThick = p.facMat==='19м' ? 19 : 16;
+  const facParts = [{name:'Дверь', w:fd.fW, h:fd.fH, qty:p.doors, color:'#ffab91', edgeAll:true}];
+  const facSheets = pack(facParts, fw, fh, p.kerf);
+  const facArea = facParts.reduce((s,pt)=>s+pt.w*pt.h*pt.qty,0)/1e6;
+  const facEdge = p.doors * 2*(fd.fW+fd.fH)/1000;
+
+  out += '<div class="card"><h2>Расчёт фасадов ('+matName+')</h2>'+
+    '<p class="note">'+fd.note+'<br>Ширина одной двери: (' + (p.facType==='overlay' ? p.W+' + 2×'+p.cover : p.W+' − 2×'+p.t) +
+    ' − '+(p.doors+1)+'×'+p.gap+' зазоров) ÷ '+p.doors+' = <b>'+fmt(fd.fW)+' мм</b>. Размер округлён вниз, зазор можно увеличить фрезеровкой/петлями.</p>'+
+    partsTable(facParts)+
+    '<p class="totals">Площадь фасадов: <b>'+fmt(facArea)+' м²</b> · Листов ('+matName+'): <b>'+facSheets.length+'</b> · Кромка по периметру (4 стороны): <b>'+fmt(facEdge)+' м</b></p>'+
+    '<h3>Раскрой фасадного материала</h3>'+sheetsBlock(facSheets, fw, fh)+
+    '<p class="note">⚠️ Фасады считаются с кромкой по всем четырём сторонам. Если фасады из МДФ под покраску — кромка не нужна, укажите это в заказе. Нестандартные радиусные/фигурные фасады этим расчётом не покрываются.</p>'+
+    '</div>';
+
+  // === ФУРНИТУРА ===
+  const hinges = hingesPerDoor(fd.fH) * p.doors;
+  const rows = [
+    ['Петли (накладные, без доводчика)', hinges, 'по '+hingesPerDoor(fd.fH)+' на дверь высотой '+fd.fH+' мм'],
+    ['Ручки', p.doors, 'по 1 на дверь'],
+    ['Полкодержатели', p.shelves*4, 'по 4 на полку'],
+    ['Конфирматы 7×50', 8, 'каркас: дно, крышка, царга'],
+    ['Шканты 8×30', 8, 'центровка корпуса'],
+    ['Саморезы 3,5×16', '1 пачка', 'крепление ХДФ, фурнитуры'],
+    ['Регулируемые опоры', 4, 'по углам'],
+    ['Кромка ПВХ 2 мм (корпус, лицевые торцы)', fmt(corpusEdge)+' м', 'запас +10%'],
+    ['Кромка ПВХ 2 мм (фасады, по периметру)', fmt(facEdge)+' м', 'запас +10%']
+  ];
+  out += '<div class="card"><h2>Фурнитура и крепёж</h2><table><tr><th>Позиция</th><th>Кол-во</th><th>Примечание</th></tr>'+
+    rows.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</table></div>';
+
+  el('out').innerHTML = out;
+}
+</script>
+</body>
+</html>
